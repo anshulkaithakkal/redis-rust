@@ -21,7 +21,23 @@ fn main() {
                     if bytes_read == 0 {
                         break;
                     }
-                    stream.write_all(b"+PONG\r\n").unwrap();
+                    let input = String::from_utf8_lossy(&buffer[..bytes_read]);
+                    println!("received: {:?}", input);
+                    
+                    let parts: Vec<&str> = input.split("\r\n").collect();
+                    let command = parts[2];
+                    if command == "PING" {
+                        stream.write_all(b"+PONG\r\n").unwrap();
+
+                    }   else if command == "ECHO" {
+
+                        let arg = parts[4];
+                        let response = format!("${}\r\n{}\r\n", arg.len(), arg);
+                        stream.write_all(response.as_bytes()).unwrap();
+
+                    }
+
+
                 }
                 });
                 
